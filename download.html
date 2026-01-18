@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PULSE – Downloads</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Download PULSE for Adobe After Effects">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+<header class="nav">
+  <a href="index.html" class="brand">PULSE</a>
+  <nav aria-label="Main navigation">
+    <a href="index.html">Back</a>
+  </nav>
+</header>
+
+<section class="section">
+  <h2>Downloads</h2>
+  <p class="muted">Choose the version that fits your After Effects setup.</p>
+
+  <div class="ae-selector">
+    <label for="aeVersion">After Effects version</label>
+    <select id="aeVersion" aria-label="Select After Effects version">
+      <option value="">Select your version</option>
+      <option value="2020-2022">AE 2020 – 2022</option>
+      <option value="2023+">AE 2023+</option>
+    </select>
+  </div>
+
+  <div class="downloads">
+
+    <!-- DEMO -->
+    <div class="download-card">
+      <div class="download-title">PULSE Demo</div>
+      <div class="download-meta" id="demoMeta">
+        Select an After Effects version
+      </div>
+      <div class="download-actions">
+        <a id="demoBtn" class="download-btn disabled" aria-disabled="true">Download Demo</a>
+      </div>
+    </div>
+
+    <!-- FULL -->
+    <div class="download-card highlight">
+      <div class="download-title">PULSE Full</div>
+      <div class="download-meta" id="fullMeta">
+        Select an After Effects version
+      </div>
+      <div class="download-actions">
+        <a id="fullBtn" class="download-btn primary disabled" aria-disabled="true">
+          Purchase & Download
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  © 2026 PULSE. All rights reserved.
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  const elements = {
+    select: document.getElementById('aeVersion'),
+    demoBtn: document.getElementById('demoBtn'),
+    fullBtn: document.getElementById('fullBtn'),
+    demoMeta: document.getElementById('demoMeta'),
+    fullMeta: document.getElementById('fullMeta')
+  };
+
+  const versions = {
+    '2020-2022': {
+      demoText: 'Compatible with AE 2020–2022 (CEP)',
+      fullText: 'Compatible with AE 2020–2022 (CEP)',
+      demoUrl: 'downloads/pulse-demo-ae2020.zip',
+      fullUrl: 'https://buy.stripe.com/AE2020_CHECKOUT_LINK' // Replace with real Stripe link
+    },
+    '2023+': {
+      demoText: 'Compatible with AE 2023+ (UXP)',
+      fullText: 'Compatible with AE 2023+ (UXP)',
+      demoUrl: 'downloads/pulse-demo-ae2023.zip',
+      fullUrl: 'https://buy.stripe.com/5kQeVdcbE2oMc7a90Q5Ne00' // Replace with real Stripe link
+    }
+  };
+
+  elements.select.addEventListener('change', function() {
+    const version = this.value;
+
+    // Disable buttons
+    elements.demoBtn.classList.add('disabled');
+    elements.fullBtn.classList.add('disabled');
+    elements.demoBtn.setAttribute('aria-disabled', 'true');
+    elements.fullBtn.setAttribute('aria-disabled', 'true');
+
+    if (!version) {
+      elements.demoMeta.textContent = 'Select an After Effects version';
+      elements.fullMeta.textContent = 'Select an After Effects version';
+      elements.demoBtn.removeAttribute('href');
+      elements.fullBtn.removeAttribute('href');
+      return;
+    }
+
+    const config = versions[version];
+    
+    if (config) {
+      elements.demoMeta.textContent = config.demoText;
+      elements.fullMeta.textContent = config.fullText;
+      elements.demoBtn.href = config.demoUrl;
+      elements.fullBtn.href = config.fullUrl;
+      
+      elements.demoBtn.classList.remove('disabled');
+      elements.fullBtn.classList.remove('disabled');
+      elements.demoBtn.setAttribute('aria-disabled', 'false');
+      elements.fullBtn.setAttribute('aria-disabled', 'false');
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

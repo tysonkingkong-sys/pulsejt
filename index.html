@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PULSE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PULSE - Cosmetic customization panel for Adobe After Effects">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+<!-- MEDIA MODAL -->
+<div id="mediaModal" role="dialog" aria-modal="true" aria-label="Media viewer">
+  <button class="modal-close" aria-label="Close modal">✕</button>
+  <div class="modal-content"></div>
+</div>
+
+<!-- NAV -->
+<header class="nav">
+  <a href="index.html" class="brand">PULSE</a>
+  <nav aria-label="Main navigation">
+    <a href="#work">How It Works</a>
+    <a href="#downloads">Downloads</a>
+    <a href="#about">About</a>
+    <a href="#faq">FAQ</a>
+    <a href="#team">Creators</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <video
+    class="hero-video"
+    src="assets/hero.mp4"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    aria-hidden="true"
+  ></video>
+
+  <div class="hero-content">
+    <h1>FULL CONTROL</h1>
+    <p>Because customization doesn't need a purpose.</p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="work" class="section">
+  <h2>How It Works</h2>
+
+  <div class="media-grid">
+
+    <!-- IMAGE -->
+    <div class="media-card" data-type="image" data-full="assets/demo-panel.png" role="button" tabindex="0" aria-label="View demo panel image">
+      <img src="assets/demo-panel.png" loading="lazy" alt="PULSE panel demo">
+      <p>Custom images and videos loaded directly into the panel.</p>
+    </div>
+
+    <!-- VIDEO -->
+    <div class="media-card" data-type="video" data-full="assets/demo-scroll.mp4" role="button" tabindex="0" aria-label="View scrollable media demo">
+      <video
+        src="assets/demo-scroll.mp4"
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-label="Demo of scrollable media"
+      ></video>
+      <p>Scrollable media inside the After Effects panel.</p>
+    </div>
+
+    <!-- IMAGE -->
+    <div class="media-card" data-type="image" data-full="assets/demo-themes.png" role="button" tabindex="0" aria-label="View themes demo image">
+      <img src="assets/demo-themes.png" loading="lazy" alt="PULSE themes">
+      <p>Visual customization without affecting projects or renders.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- DOWNLOADS (MAIN PAGE) -->
+<section id="downloads" class="section dark">
+  <h2>Downloads</h2>
+
+  <div class="downloads">
+    <a class="download-card" href="download.html">
+      <div class="download-title">PULSE Panel</div>
+      <div class="download-meta">Demo & Paid Versions</div>
+    </a>
+  </div>
+</section>
+
+<!-- INSTALLATION / INFO SHELVES -->
+<section id="install" class="section">
+  <div class="shelf-grid">
+
+    <!-- INSTALLATION -->
+    <div class="shelf">
+      <button class="shelf-header" aria-expanded="false" aria-controls="install-content">
+        <span>Installation</span>
+        <span class="shelf-arrow" aria-hidden="true">+</span>
+      </button>
+
+      <div class="shelf-content" id="install-content" aria-hidden="true">
+        <ol class="install-steps">
+          <li>Download the <strong>PULSE Panel</strong> ZIP.</li>
+          <li>Extract the folder.</li>
+          <li>
+            Move the folder to:
+            <pre class="install-path">C:\Program Files\Common Files\Adobe\CEP\extensions</pre>
+          </li>
+          <li>Restart Adobe After Effects.</li>
+          <li>
+            Open via:
+            <span class="install-note">
+              Window → Extensions (Legacy) → PULSE
+            </span>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- REQUIREMENTS -->
+    <div class="shelf">
+      <button class="shelf-header" aria-expanded="false" aria-controls="requirements-content">
+        <span>Requirements</span>
+        <span class="shelf-arrow" aria-hidden="true">+</span>
+      </button>
+
+      <div class="shelf-content" id="requirements-content" aria-hidden="true">
+        <ul class="install-steps">
+          <li>Adobe After Effects 2020+</li>
+          <li>Windows or macOS</li>
+          <li>No additional plugins required</li>
+          <li>Works offline after install</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- LIMITATIONS -->
+    <div class="shelf">
+      <button class="shelf-header" aria-expanded="false" aria-controls="limitations-content">
+        <span>Limitations</span>
+        <span class="shelf-arrow" aria-hidden="true">+</span>
+      </button>
+
+      <div class="shelf-content" id="limitations-content" aria-hidden="true">
+        <ul class="install-steps">
+          <li>No effects or presets</li>
+          <li>No timeline automation</li>
+          <li>No render modifications</li>
+          <li>Purely cosmetic customization</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section">
+  <h2>About</h2>
+  <div class="about">
+    <p>
+      PULSE is a cosmetic customization panel for Adobe After Effects.
+      It allows users to personalize their workspace using images and video.
+      PULSE does not add effects, automation, or workflow tools.
+    </p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section">
+  <h2>Common Questions</h2>
+
+  <div class="faq">
+
+    <div class="faq-item">
+      <button class="faq-question" aria-expanded="false">What does PULSE do?</button>
+      <div class="faq-answer" aria-hidden="true">
+        PULSE is a cosmetic customization panel for After Effects.
+        It allows images and videos inside the UI only.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" aria-expanded="false">Does this affect performance?</button>
+      <div class="faq-answer" aria-hidden="true">
+        No. PULSE does not interact with timelines, renders, or effects.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" aria-expanded="false">Is this plugin free?</button>
+      <div class="faq-answer" aria-hidden="true">
+        Yes. PULSE is distributed as-is for customization purposes.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" aria-expanded="false">Which versions of After Effects are supported?</button>
+      <div class="faq-answer" aria-hidden="true">
+        After Effects 2020 and newer.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CREATORS - ENHANCED DESIGN -->
+<section id="team" class="section dark">
+  <h2>Creators</h2>
+  
+  <div class="team-subtitle">The people behind PULSE</div>
+
+  <div class="creators-enhanced">
+
+    <!-- OWNER CARD -->
+    <div class="creator-card">
+      <!-- Background Gradient -->
+      <div class="creator-bg"></div>
+      
+      <!-- Role Badge -->
+      <div class="creator-badge">
+        <svg viewBox="0 0 24 24" class="badge-icon" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span>Owner</span>
+      </div>
+
+      <!-- Discord Profile -->
+      <div class="discord-profile-enhanced" data-user="1009632785679515798" role="button" tabindex="0" aria-label="View Discord profile">
+        <!-- Avatar Container -->
+        <div class="avatar-container">
+          <div class="avatar-ring"></div>
+          <img class="discord-avatar-enhanced" alt="Discord Avatar" src="https://cdn.discordapp.com/embed/avatars/0.png">
+          <div class="status-indicator">
+            <div class="status-dot-enhanced dot-offline" aria-label="Offline"></div>
+          </div>
+        </div>
+
+        <!-- Profile Info -->
+        <div class="profile-info">
+          <div class="profile-name">Loading...</div>
+          <div class="profile-username">@username</div>
+          <div class="profile-status">
+            <span class="status-text">Fetching status</span>
+          </div>
+        </div>
+
+        <!-- Click Hint -->
+        <div class="profile-action">
+          <svg viewBox="0 0 24 24" class="action-icon">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+          </svg>
+          <span>View Profile</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CO-OWNER CARD -->
+    <div class="creator-card">
+      <!-- Background Gradient -->
+      <div class="creator-bg"></div>
+      
+      <!-- Role Badge -->
+      <div class="creator-badge co-owner-badge">
+        <svg viewBox="0 0 24 24" class="badge-icon" aria-hidden="true">
+          <path d="M13 2L3 14h7l-1 8 12-14h-7z"/>
+        </svg>
+        <span>Co-Owner</span>
+      </div>
+
+      <!-- Discord Profile -->
+      <div class="discord-profile-enhanced" data-user="824435453327310879" role="button" tabindex="0" aria-label="View Discord profile">
+        <!-- Avatar Container -->
+        <div class="avatar-container">
+          <div class="avatar-ring"></div>
+          <img class="discord-avatar-enhanced" alt="Discord Avatar" src="https://cdn.discordapp.com/embed/avatars/1.png">
+          <div class="status-indicator">
+            <div class="status-dot-enhanced dot-offline" aria-label="Offline"></div>
+          </div>
+        </div>
+
+        <!-- Profile Info -->
+        <div class="profile-info">
+          <div class="profile-name">Loading...</div>
+          <div class="profile-username">@username</div>
+          <div class="profile-status">
+            <span class="status-text">Fetching status</span>
+          </div>
+        </div>
+
+        <!-- Click Hint -->
+        <div class="profile-action">
+          <svg viewBox="0 0 24 24" class="action-icon">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+          </svg>
+          <span>View Profile</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 PULSE. All rights reserved.
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

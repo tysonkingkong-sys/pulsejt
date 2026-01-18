@@ -1,0 +1,35 @@
+# ============================================
+# PULSE Discord Server Configuration
+# ============================================
+
+# Server Settings
+PORT=3000
+NODE_ENV=production
+
+# Cache Settings (in seconds)
+CACHE_TTL=60
+
+# Debug Mode (set to false in production)
+DEBUG=false
+
+# Discord User IDs (Already Configured)
+# Owner: 1009632785679515798
+# Co-Owner: 824435453327310879
+
+# Your Discord Server
+# https://discord.gg/mmmRp9zb
+
+# ============================================
+# Advanced Configuration (Optional)
+# ============================================
+
+# Lanyard Configuration
+LANYARD_WS_URL=wss://api.lanyard.rest/socket
+LANYARD_API_URL=https://api.lanyard.rest/v1/users
+
+# Reconnection Settings
+MAX_RECONNECT_ATTEMPTS=5
+RECONNECT_DELAY=5000
+
+# Heartbeat Interval (milliseconds)
+HEARTBEAT_INTERVAL=30000

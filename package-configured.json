@@ -1,0 +1,48 @@
+{
+  "name": "pulse-discord-server",
+  "version": "1.0.0",
+  "description": "Discord presence server for PULSE website - Configured for Owner & Co-Owner",
+  "main": "server-configured.js",
+  "scripts": {
+    "start": "node server-configured.js",
+    "dev": "nodemon server-configured.js",
+    "test": "node test-server.js",
+    "docker:build": "docker build -t pulse-discord -f Dockerfile-configured .",
+    "docker:run": "docker run -p 3000:3000 pulse-discord",
+    "docker:compose": "docker-compose -f docker-compose-configured.yml up -d",
+    "docker:logs": "docker-compose -f docker-compose-configured.yml logs -f",
+    "docker:stop": "docker-compose -f docker-compose-configured.yml down"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pulse/discord-server"
+  },
+  "keywords": [
+    "discord",
+    "lanyard",
+    "presence",
+    "pulse",
+    "api"
+  ],
+  "author": "PULSE",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "cors": "^2.8.5",
+    "node-cache": "^5.1.2",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "config": {
+    "discord_server": "https://discord.gg/mmmRp9zb",
+    "owner_id": "1009632785679515798",
+    "coowner_id": "824435453327310879"
+  }
+}
