@@ -1,7 +1,7 @@
 /* ============================================
-   PULSE - ENHANCED DESIGN
+   PULSE - ENHANCED DESIGN + ANIMATIONS
    ============================================
-   Premium owner/co-owner cards
+   Premium design with smooth animations
    ============================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
@@ -40,6 +40,12 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  opacity: 0;
+  animation: pageLoad 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pageLoad {
+  to { opacity: 1; }
 }
 
 ::selection {
@@ -47,8 +53,15 @@ body {
   color: #000;
 }
 
+.muted {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 40px;
+}
+
 /* ============================================
-   NAVIGATION
+   NAVIGATION + ANIMATIONS
    ============================================ */
 
 .nav {
@@ -65,6 +78,18 @@ body {
   border-bottom: 1px solid var(--border);
   z-index: 1000;
   transition: all 0.3s ease;
+  transform: translateY(-100%);
+  animation: navSlideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.2s;
+}
+
+@keyframes navSlideDown {
+  to { transform: translateY(0); }
+}
+
+.nav.scrolled {
+  background: rgba(0, 0, 0, 0.98);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
 }
 
 .brand {
@@ -94,6 +119,40 @@ body {
   text-transform: uppercase;
   letter-spacing: 1px;
   transition: color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  transform: translateY(-20px);
+  opacity: 0;
+  animation: navItemFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.nav nav a:nth-child(1) { animation-delay: 0.3s; }
+.nav nav a:nth-child(2) { animation-delay: 0.4s; }
+.nav nav a:nth-child(3) { animation-delay: 0.5s; }
+.nav nav a:nth-child(4) { animation-delay: 0.6s; }
+.nav nav a:nth-child(5) { animation-delay: 0.7s; }
+
+@keyframes navItemFadeIn {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.nav a::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #fff;
+  transform: translateX(-100%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav a:hover::before {
+  transform: translateX(0);
 }
 
 .nav a:not(.brand):hover {
@@ -101,7 +160,7 @@ body {
 }
 
 /* ============================================
-   HERO
+   HERO + ANIMATIONS
    ============================================ */
 
 .hero {
@@ -123,6 +182,13 @@ body {
   object-fit: cover;
   opacity: 0.15;
   filter: grayscale(1) contrast(1.2);
+  transform: scale(1.1);
+  animation: heroVideoZoom 20s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes heroVideoZoom {
+  to { transform: scale(1); }
 }
 
 .hero::after {
@@ -150,6 +216,10 @@ body {
   line-height: 1;
   margin-bottom: 20px;
   text-transform: uppercase;
+  transform: translateY(40px);
+  opacity: 0;
+  animation: heroTextReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.5s,
+             heroFloat 6s ease-in-out infinite 1.5s;
 }
 
 .hero p {
@@ -158,15 +228,40 @@ body {
   color: var(--text-secondary);
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  transform: translateY(30px);
+  opacity: 0;
+  animation: heroTextReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0.7s;
+}
+
+@keyframes heroTextReveal {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 /* ============================================
-   SECTIONS
+   SECTIONS + SCROLL ANIMATIONS
    ============================================ */
 
 .section {
   padding: 120px 40px;
   position: relative;
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .section.dark {
@@ -182,6 +277,15 @@ body {
   text-align: center;
   margin-bottom: 60px;
   text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s,
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+
+.section.visible h2 {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .team-subtitle {
@@ -195,12 +299,12 @@ body {
 }
 
 /* ============================================
-   BUTTONS
+   BUTTONS + ANIMATIONS
    ============================================ */
 
-.btn {
+.btn,
+.download-btn {
   display: inline-block;
-  margin-top: 30px;
   padding: 14px 32px;
   background: transparent;
   border: 1px solid #fff;
@@ -210,16 +314,47 @@ body {
   letter-spacing: 2px;
   text-decoration: none;
   text-transform: uppercase;
-  transition: all 0.2s ease;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
 }
 
-.btn:hover {
+.btn::before,
+.download-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn:hover::before,
+.download-btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn:hover,
+.download-btn:hover {
   background: #fff;
   color: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+}
+
+.btn {
+  margin-top: 30px;
 }
 
 /* ============================================
-   GRID & CARDS
+   CARDS + ANIMATIONS
    ============================================ */
 
 .grid {
@@ -251,7 +386,7 @@ body {
 }
 
 /* ============================================
-   MEDIA GRID
+   MEDIA GRID + ANIMATIONS
    ============================================ */
 
 .media-grid {
@@ -264,11 +399,26 @@ body {
 
 .media-card {
   cursor: pointer;
-  transition: all 0.3s ease;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.media-card:nth-child(1) { transition-delay: 0.1s; }
+.media-card:nth-child(2) { transition-delay: 0.2s; }
+.media-card:nth-child(3) { transition-delay: 0.3s; }
+
+.section.visible .media-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  will-change: auto;
 }
 
 .media-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-8px) scale(1.02);
 }
 
 .media-card img,
@@ -277,13 +427,20 @@ body {
   display: block;
   border: 1px solid var(--border);
   filter: grayscale(0.3);
-  transition: all 0.3s ease;
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  animation: imageLoad 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes imageLoad {
+  to { opacity: 1; }
 }
 
 .media-card:hover img,
 .media-card:hover video {
   filter: grayscale(0);
   border-color: #333;
+  transform: scale(1.05);
 }
 
 .media-card p {
@@ -294,7 +451,7 @@ body {
 }
 
 /* ============================================
-   DOWNLOADS
+   DOWNLOADS + ANIMATIONS
    ============================================ */
 
 .downloads {
@@ -311,13 +468,23 @@ body {
   padding: 40px;
   text-decoration: none;
   color: var(--text);
-  transition: all 0.2s ease;
   display: block;
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.section.visible .download-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  will-change: auto;
 }
 
 .download-card:hover {
   background: var(--hover);
   border-color: #fff;
+  transform: translateY(-8px) scale(1.02);
 }
 
 .download-title {
@@ -334,13 +501,17 @@ body {
   letter-spacing: 0.5px;
 }
 
+.download-actions {
+  margin-top: 20px;
+}
+
 .download-btn.disabled {
   opacity: 0.3;
   pointer-events: none;
 }
 
 /* ============================================
-   FAQ
+   FAQ + ANIMATIONS
    ============================================ */
 
 .faq {
@@ -350,24 +521,49 @@ body {
 
 .faq-item {
   border-bottom: 1px solid var(--border);
+  position: relative;
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section.visible .faq-item {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .faq-question {
   width: 100%;
   background: none;
   border: none;
-  padding: 24px 0;
+  padding: 24px 50px 24px 0;
   color: #fff;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
-  transition: color 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   letter-spacing: 0.3px;
+  position: relative;
 }
 
 .faq-question:hover {
   color: var(--text-secondary);
+  padding-left: 10px;
+}
+
+.faq-question::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  font-size: 24px;
+  font-weight: 300;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.faq-item.active .faq-question::after {
+  transform: rotate(45deg);
 }
 
 .faq-answer {
@@ -376,10 +572,21 @@ body {
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.7;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.4s ease;
+  opacity: 0;
+}
+
+.faq-item.active .faq-answer {
+  max-height: 500px;
+  opacity: 1;
 }
 
 /* ============================================
-   SHELF (ACCORDION)
+   SHELF + ANIMATIONS
    ============================================ */
 
 .shelf-grid {
@@ -393,11 +600,20 @@ body {
 .shelf {
   background: var(--card);
   border: 1px solid var(--border);
-  transition: border-color 0.2s ease;
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section.visible .shelf {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .shelf:hover {
   border-color: #333;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .shelf-header {
@@ -424,7 +640,7 @@ body {
 .shelf-arrow {
   font-size: 20px;
   font-weight: 300;
-  transition: transform 0.3s ease;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .shelf.open .shelf-arrow {
@@ -434,13 +650,17 @@ body {
 .shelf-content {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.4s ease, padding 0.3s ease;
+  transition: max-height 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.4s ease;
   padding: 0 24px;
+  opacity: 0;
 }
 
 .shelf.open .shelf-content {
   max-height: 800px;
   padding: 0 24px 24px;
+  opacity: 1;
 }
 
 .install-steps {
@@ -476,7 +696,7 @@ body {
 }
 
 /* ============================================
-   ENHANCED CREATOR CARDS
+   CREATOR CARDS + ANIMATIONS
    ============================================ */
 
 .creators-enhanced {
@@ -493,16 +713,27 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  transform: translateY(40px) scale(0.95);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.creator-card:nth-child(1) { transition-delay: 0.1s; }
+.creator-card:nth-child(2) { transition-delay: 0.2s; }
+
+.section.visible .creator-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  will-change: auto;
 }
 
 .creator-card:hover {
-  transform: translateY(-8px);
+  transform: translateY(-8px) scale(1.02);
   border-color: #333;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* Animated Background Gradient */
 .creator-bg {
   position: absolute;
   top: 0;
@@ -511,15 +742,15 @@ body {
   height: 120px;
   background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
   opacity: 0.5;
-  transition: opacity 0.4s ease;
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .creator-card:hover .creator-bg {
   opacity: 0.8;
   background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  transform: scale(1.1);
 }
 
-/* Role Badge */
 .creator-badge {
   position: absolute;
   top: 20px;
@@ -538,13 +769,13 @@ body {
   text-transform: uppercase;
   color: #fff;
   z-index: 2;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .creator-card:hover .creator-badge {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.3);
-  transform: scale(1.05);
+  transform: translateY(-5px) scale(1.05);
 }
 
 .badge-icon {
@@ -553,7 +784,6 @@ body {
   fill: #fff;
 }
 
-/* Discord Profile Enhanced */
 .discord-profile-enhanced {
   position: relative;
   padding: 140px 30px 30px;
@@ -561,7 +791,6 @@ body {
   transition: all 0.3s ease;
 }
 
-/* Avatar Container */
 .avatar-container {
   position: absolute;
   top: 60px;
@@ -579,12 +808,13 @@ body {
   border-radius: 50%;
   background: linear-gradient(135deg, #fff 0%, #888 100%);
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   animation: rotate 8s linear infinite;
 }
 
 .creator-card:hover .avatar-ring {
   opacity: 0.3;
+  transform: scale(1.1);
 }
 
 @keyframes rotate {
@@ -600,17 +830,16 @@ body {
   border: 4px solid var(--card);
   object-fit: cover;
   filter: grayscale(0.2);
-  transition: all 0.4s ease;
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1;
 }
 
 .creator-card:hover .discord-avatar-enhanced {
   filter: grayscale(0);
-  transform: scale(1.05);
+  transform: scale(1.1) rotate(5deg);
   border-color: #1a1a1a;
 }
 
-/* Status Indicator */
 .status-indicator {
   position: absolute;
   bottom: 4px;
@@ -671,7 +900,6 @@ body {
   background: #444;
 }
 
-/* Profile Info */
 .profile-info {
   text-align: center;
   margin-bottom: 24px;
@@ -683,11 +911,13 @@ body {
   color: #fff;
   margin-bottom: 6px;
   letter-spacing: 0.5px;
-  transition: color 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .creator-card:hover .profile-name {
   color: #fff;
+  transform: translateY(-2px);
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
 }
 
 .profile-username {
@@ -720,7 +950,6 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* Profile Action */
 .profile-action {
   display: flex;
   align-items: center;
@@ -734,13 +963,14 @@ body {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-secondary);
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   margin: 0 -30px -30px;
 }
 
 .creator-card:hover .profile-action {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
+  transform: translateY(-3px);
 }
 
 .action-icon {
@@ -770,33 +1000,6 @@ body {
 }
 
 /* ============================================
-   STANDARDS
-   ============================================ */
-
-.standards {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.standards div {
-  padding: 16px 32px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  transition: all 0.2s ease;
-}
-
-.standards div:hover {
-  background: var(--hover);
-  border-color: #fff;
-}
-
-/* ============================================
    AE SELECTOR
    ============================================ */
 
@@ -823,7 +1026,7 @@ body {
   color: var(--text);
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ae-selector select:hover,
@@ -831,10 +1034,11 @@ body {
   outline: none;
   border-color: #fff;
   background: var(--hover);
+  transform: scale(1.02);
 }
 
 /* ============================================
-   MEDIA MODAL
+   MODAL + ANIMATIONS
    ============================================ */
 
 #mediaModal {
@@ -846,10 +1050,24 @@ body {
   justify-content: center;
   z-index: 10000;
   backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #mediaModal.active {
   display: flex;
+  opacity: 1;
+}
+
+.modal-content {
+  transform: scale(0.9) translateY(30px);
+  opacity: 0;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#mediaModal.active .modal-content {
+  transform: scale(1) translateY(0);
+  opacity: 1;
 }
 
 .modal-content img,
@@ -873,13 +1091,55 @@ body {
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid var(--border);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transform: scale(0);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#mediaModal.active .modal-close {
+  transform: scale(1);
 }
 
 .modal-close:hover {
   background: #fff;
   color: #000;
   border-color: #fff;
+  transform: scale(1.1) rotate(90deg);
+}
+
+/* ============================================
+   CURSOR TRAIL
+   ============================================ */
+
+.cursor-trail {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+}
+
+.cursor-trail.active {
+  opacity: 1;
+}
+
+/* ============================================
+   SCROLL PROGRESS BAR
+   ============================================ */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #fff, #888);
+  z-index: 10000;
+  transform-origin: left;
+  transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 /* ============================================
@@ -946,6 +1206,20 @@ footer {
     width: 12px;
     height: 12px;
   }
+
+  .creator-card:hover .discord-avatar-enhanced {
+    transform: scale(1.05) rotate(0);
+  }
+  
+  .media-card:hover,
+  .download-card:hover,
+  .creator-card:hover {
+    transform: translateY(-5px) scale(1.01);
+  }
+
+  .cursor-trail {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
@@ -991,9 +1265,16 @@ footer {
   .status-dot-enhanced::before {
     animation: none !important;
   }
+
+  .hero-video {
+    animation: none !important;
+  }
+
+  .cursor-trail {
+    display: none;
+  }
 }
 
-/* Focus states for keyboard navigation */
 a:focus,
 button:focus,
 select:focus {

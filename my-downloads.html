@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Downloads — PULSE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Access your PULSE downloads">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-container {
+      min-height: calc(100vh - 160px);
+      padding: 100px 20px 60px;
+    }
+    .loading-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+    }
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #1a1a1a;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .dashboard {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .success-banner {
+      background: rgba(0, 255, 100, 0.05);
+      border: 1px solid rgba(0, 255, 100, 0.3);
+      padding: 30px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .success-banner h2 {
+      color: #00ff64;
+      margin: 0 0 10px 0;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .success-banner p { color: #888; margin: 0; }
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      background: #111;
+      border: 1px solid #1a1a1a;
+      padding: 25px;
+      margin-bottom: 30px;
+    }
+    .customer-info h3 {
+      margin: 0 0 5px 0;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .customer-info p { margin: 5px 0; font-size: 14px; color: #888; }
+    .customer-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+    .discord-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid #5865F2;
+    }
+    .discord-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #5865F2;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+    .discord-name svg {
+      width: 16px;
+      height: 16px;
+      fill: #5865F2;
+    }
+    .customer-info .license {
+      font-family: monospace;
+      background: #000;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #555;
+      border: 1px solid #1a1a1a;
+    }
+    .logout-btn {
+      padding: 10px 20px;
+      background: transparent;
+      border: 1px solid #333;
+      color: #888;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .logout-btn:hover { border-color: #fff; color: #fff; }
+    .downloads-section h3 {
+      margin-bottom: 20px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #888;
+    }
+    .download-item {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      padding: 25px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    .download-item:hover { border-color: #333; }
+    .download-info h4 { margin: 0 0 6px 0; font-size: 16px; font-weight: 600; }
+    .download-info p { margin: 0; font-size: 13px; color: #888; }
+    .download-link {
+      padding: 12px 24px;
+      background: transparent;
+      border: 1px solid #fff;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .download-link:hover { background: #fff; color: #000; }
+    .download-link svg { width: 16px; height: 16px; }
+    .no-purchases {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      padding: 50px 30px;
+      text-align: center;
+    }
+    .no-purchases h3 {
+      margin: 0 0 15px 0;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .no-purchases p {
+      color: #888;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+    .purchase-btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: #fff;
+      border: 1px solid #fff;
+      color: #000;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+    }
+    .purchase-btn:hover {
+      background: transparent;
+      color: #fff;
+    }
+    @media (max-width: 600px) {
+      .download-item { flex-direction: column; text-align: center; gap: 15px; }
+      .dashboard-header { flex-direction: column; gap: 20px; }
+      .logout-btn { width: 100%; }
+      .customer-header { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="brand">PULSE</a>
+  <nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="download.html">Purchase</a>
+  </nav>
+</header>
+
+<div class="page-container">
+  <!-- Loading State -->
+  <div id="loadingState" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading your downloads...</p>
+  </div>
+
+  <!-- Dashboard (shown when logged in) -->
+  <div id="dashboard" class="dashboard" style="display: none;">
+    <div id="successBanner" class="success-banner" style="display: none;">
+      <h2>Thank You!</h2>
+      <p>Your purchase was successful. Downloads are ready below.</p>
+    </div>
+
+    <div class="dashboard-header">
+      <div class="customer-info">
+        <div class="customer-header">
+          <img id="discordAvatar" class="discord-avatar" style="display:none;" alt="Discord Avatar">
+          <div>
+            <h3>Welcome Back</h3>
+            <p id="customerEmail">Loading...</p>
+            <div id="discordInfo" class="discord-name" style="display:none;">
+              <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"/></svg>
+              <span id="discordUsername"></span>
+            </div>
+          </div>
+        </div>
+        <p id="purchaseDate" style="display:none;">Loading...</p>
+        <p id="licenseRow" style="display:none;">License: <span id="customerLicense" class="license">Loading...</span></p>
+      </div>
+      <button class="logout-btn" id="logoutBtn">Sign Out</button>
+    </div>
+
+    <div class="downloads-section">
+      <h3>Your Downloads</h3>
+      <div id="downloadsList"></div>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 PULSE. All rights reserved.</footer>
+
+<script src="js/auth.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  var API_URL = window.location.origin + '/api';
+
+  var els = {
+    loadingState: document.getElementById('loadingState'),
+    dashboard: document.getElementById('dashboard'),
+    successBanner: document.getElementById('successBanner'),
+    customerEmail: document.getElementById('customerEmail'),
+    customerLicense: document.getElementById('customerLicense'),
+    purchaseDate: document.getElementById('purchaseDate'),
+    licenseRow: document.getElementById('licenseRow'),
+    downloadsList: document.getElementById('downloadsList'),
+    logoutBtn: document.getElementById('logoutBtn'),
+    discordAvatar: document.getElementById('discordAvatar'),
+    discordInfo: document.getElementById('discordInfo'),
+    discordUsername: document.getElementById('discordUsername')
+  };
+
+  var state = { customer: null, token: null, isNewPurchase: false };
+
+  init();
+
+  function init() {
+    var params = new URLSearchParams(window.location.search);
+    var sessionId = params.get('session');
+    var discordToken = params.get('discord_token');
+
+    // Check if new purchase
+    if (sessionId) {
+      state.isNewPurchase = true;
+    }
+
+    // Handle Discord OAuth callback
+    if (discordToken) {
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+      // Verify token and get customer info
+      verifyDiscordToken(discordToken);
+      return;
+    }
+
+    // Check if already logged in
+    if (window.PULSE_AUTH && window.PULSE_AUTH.isLoggedIn()) {
+      state.token = window.PULSE_AUTH.getToken();
+      state.customer = window.PULSE_AUTH.getCustomer();
+      showDashboard();
+      return;
+    }
+
+    // Not logged in - redirect to login page
+    window.location.href = 'login.html';
+  }
+
+  function verifyDiscordToken(token) {
+    fetch(API_URL + '/verify-token?token=' + token)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.valid && data.customer) {
+          window.PULSE_AUTH.saveSession(token, data.customer);
+          state.token = token;
+          state.customer = data.customer;
+          showDashboard();
+        } else {
+          window.location.href = 'login.html?error=discord_failed';
+        }
+      })
+      .catch(function() {
+        window.location.href = 'login.html?error=discord_failed';
+      });
+  }
+
+  function showDashboard() {
+    els.loadingState.style.display = 'none';
+    els.dashboard.style.display = 'block';
+
+    if (state.isNewPurchase) {
+      els.successBanner.style.display = 'block';
+    }
+
+    if (state.customer) {
+      // Display email (hide discord-only placeholder emails)
+      if (state.customer.email && !state.customer.email.includes('@discord.local')) {
+        els.customerEmail.textContent = state.customer.email;
+      } else {
+        els.customerEmail.style.display = 'none';
+      }
+
+      // Display Discord info if available
+      if (state.customer.discord) {
+        var discord = state.customer.discord;
+        var avatarUrl = discord.avatar
+          ? 'https://cdn.discordapp.com/avatars/' + discord.id + '/' + discord.avatar + '.png'
+          : 'https://cdn.discordapp.com/embed/avatars/0.png';
+        els.discordAvatar.src = avatarUrl;
+        els.discordAvatar.style.display = 'block';
+        els.discordUsername.textContent = discord.globalName || discord.username;
+        els.discordInfo.style.display = 'flex';
+      }
+
+      // Only show license/purchase info if user has purchased
+      if (state.customer.purchaseDate) {
+        els.licenseRow.style.display = 'block';
+        els.customerLicense.textContent = state.customer.license || 'N/A';
+        els.purchaseDate.style.display = 'block';
+        var date = new Date(state.customer.purchaseDate);
+        els.purchaseDate.textContent = 'Purchased: ' + date.toLocaleDateString('en-US', {
+          year: 'numeric', month: 'long', day: 'numeric'
+        });
+      }
+    }
+
+    loadDownloads();
+    setupLogout();
+  }
+
+  function loadDownloads() {
+    // Check if user has purchases
+    var hasPurchase = state.customer && state.customer.purchaseDate && state.customer.products && state.customer.products.length > 0;
+
+    if (!hasPurchase) {
+      els.downloadsList.innerHTML =
+        '<div class="no-purchases">' +
+          '<h3>No Purchases Found</h3>' +
+          '<p>You haven\'t purchased PULSE yet. Get instant access to all downloads after purchase.</p>' +
+          '<a href="download.html" class="purchase-btn">Purchase PULSE</a>' +
+        '</div>';
+      return;
+    }
+
+    fetch(API_URL + '/downloads?token=' + state.token)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.success && data.downloads) {
+          renderDownloads(data.downloads);
+        }
+      })
+      .catch(function(err) {
+        console.error('Load downloads error:', err);
+        els.downloadsList.innerHTML = '<p style="color:#ff6b6b;">Failed to load downloads. Please refresh.</p>';
+      });
+  }
+
+  function renderDownloads(downloads) {
+    els.downloadsList.innerHTML = downloads.map(function(item) {
+      return '<div class="download-item">' +
+        '<div class="download-info">' +
+          '<h4>' + escapeHtml(item.name) + '</h4>' +
+          '<p>' + escapeHtml(item.description) + ' • ' + escapeHtml(item.size) + '</p>' +
+        '</div>' +
+        '<a href="' + API_URL + '/download/' + item.id + '?token=' + state.token + '" class="download-link" download>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+            '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>' +
+          '</svg>' +
+          'Download' +
+        '</a>' +
+      '</div>';
+    }).join('');
+  }
+
+  function setupLogout() {
+    els.logoutBtn.addEventListener('click', function() {
+      if (confirm('Sign out from your account?')) {
+        window.PULSE_AUTH.clearSession();
+        window.location.href = 'login.html';
+      }
+    });
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+})();
+</script>
+
+</body>
+</html>

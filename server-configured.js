@@ -1,455 +1,600 @@
-// ============================================
-// PULSE - Discord Presence Server
-// ============================================
-// Configured for Owner & Co-Owner
-// ============================================
+/* ============================================
+   PULSE - Client-Side Lanyard Integration
+   ============================================
+   No server needed - connects directly to Lanyard
+   ============================================ */
 
-const express = require('express');
-const WebSocket = require('ws');
-const cors = require('cors');
-const NodeCache = require('node-cache');
+(function() {
+  'use strict';
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-// ============================================
-// CONFIGURATION
-// ============================================
-
-const CONFIG = {
-  LANYARD_WS: 'wss://api.lanyard.rest/socket',
-  LANYARD_API: 'https://api.lanyard.rest/v1/users',
-  CACHE_TTL: 60, // Cache for 60 seconds
-  HEARTBEAT_INTERVAL: 30000,
-  MAX_RECONNECT: 5,
-  DEBUG: process.env.DEBUG === 'true' || false
-};
-
-// ============================================
-// YOUR DISCORD USER IDS
-// ============================================
-
-const TRACKED_USERS = [
-  '1009632785679515798', // Owner (PULSE)
-  '824435453327310879'   // Co-Owner (PULSE)
-];
-
-console.log(`
-╔════════════════════════════════════════╗
-║       PULSE Discord Server v1.0        ║
-╚════════════════════════════════════════╝
-
-Configuration:
-  Owner ID:    1009632785679515798
-  Co-Owner ID: 824435453327310879
-  Total Users: ${TRACKED_USERS.length}
+  // ============================================
+  // CONFIGURATION
+  // ============================================
   
-Discord Server: https://discord.gg/mmmRp9zb
-Lanyard Status: Connecting...
-`);
+  const CONFIG = {
+    LANYARD_API: 'https://api.lanyard.rest/v1/users',
+    REFRESH_INTERVAL: 30000, // 30 seconds
+    DEBUG: true
+  };
 
-// ============================================
-// STATE & CACHE
-// ============================================
+  const USERS = {
+    OWNER: '1009632785679515798',
+    CO_OWNER: '824435453327310879'
+  };
 
-const cache = new NodeCache({ stdTTL: CONFIG.CACHE_TTL });
-let ws = null;
-let heartbeatInterval = null;
-let reconnectAttempts = 0;
+  // ============================================
+  // STATE
+  // ============================================
+  
+  const state = {
+    profiles: {},
+    lastSeen: {},
+    refreshTimer: null
+  };
 
-// ============================================
-// MIDDLEWARE
-// ============================================
+  // ============================================
+  // UTILITY
+  // ============================================
 
-app.use(cors());
-app.use(express.json());
-app.use(express.static('public'));
-
-// Request logging
-app.use((req, res, next) => {
-  const timestamp = new Date().toISOString();
-  console.log(`[${timestamp}] ${req.method} ${req.path}`);
-  next();
-});
-
-// ============================================
-// LANYARD WEBSOCKET CONNECTION
-// ============================================
-
-function connectToLanyard() {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    console.log('✓ WebSocket already connected');
-    return;
+  function log(...args) {
+    if (CONFIG.DEBUG) {
+      console.log('[PULSE]', ...args);
+    }
   }
 
-  if (reconnectAttempts >= CONFIG.MAX_RECONNECT) {
-    console.error('✗ Max reconnection attempts reached');
-    console.log('→ Switching to REST API only mode');
-    return;
+  function error(...args) {
+    console.error('[PULSE]', ...args);
   }
 
-  console.log('→ Connecting to Lanyard WebSocket...');
-  ws = new WebSocket(CONFIG.LANYARD_WS);
-
-  ws.on('open', () => {
-    console.log('✓ Connected to Lanyard');
-    reconnectAttempts = 0;
-
-    // Subscribe to both users
-    ws.send(JSON.stringify({
-      op: 2,
-      d: { subscribe_to_ids: TRACKED_USERS }
-    }));
-    
-    console.log(`✓ Subscribed to ${TRACKED_USERS.length} users`);
-  });
-
-  ws.on('message', (data) => {
+  // ============================================
+  // INITIALIZATION
+  // ============================================
+  
+  document.addEventListener('DOMContentLoaded', () => {
     try {
-      const msg = JSON.parse(data);
-
-      // Handle heartbeat
-      if (msg.op === 1) {
-        if (CONFIG.DEBUG) console.log('← Heartbeat request received');
-        startHeartbeat(msg.d.heartbeat_interval);
-      }
-
-      // Handle initial state
-      if (msg.op === 0 && msg.t === 'INIT_STATE') {
-        const userCount = Object.keys(msg.d).length;
-        console.log(`✓ Received initial state for ${userCount} user(s)`);
-        
-        Object.entries(msg.d).forEach(([userId, presence]) => {
-          updateCache(userId, presence);
-          logUserStatus(userId, presence);
-        });
-      }
-
-      // Handle presence updates
-      if (msg.op === 0 && msg.t === 'PRESENCE_UPDATE') {
-        const userId = msg.d.discord_user.id;
-        console.log(`↻ Presence update for user: ${getUserLabel(userId)}`);
-        updateCache(userId, msg.d);
-        logUserStatus(userId, msg.d);
-      }
-
-    } catch (error) {
-      console.error('✗ Error parsing WebSocket message:', error.message);
-    }
-  });
-
-  ws.on('error', (error) => {
-    console.error('✗ WebSocket error:', error.message);
-  });
-
-  ws.on('close', (code, reason) => {
-    console.log(`✗ WebSocket closed (Code: ${code})`);
-    if (reason) console.log(`  Reason: ${reason}`);
-    
-    if (heartbeatInterval) {
-      clearInterval(heartbeatInterval);
-      heartbeatInterval = null;
-    }
-
-    // Attempt reconnection
-    if (reconnectAttempts < CONFIG.MAX_RECONNECT) {
-      reconnectAttempts++;
-      console.log(`→ Reconnecting in 5s (attempt ${reconnectAttempts}/${CONFIG.MAX_RECONNECT})...`);
+      log('Initializing PULSE...');
+      log('⚠️  IMPORTANT: Both users must join https://discord.gg/lanyard');
       
-      setTimeout(() => {
-        connectToLanyard();
-      }, 5000);
-    } else {
-      console.log('→ Max reconnect attempts reached, using REST API fallback');
+      initDiscordProfiles();
+      initFAQ();
+      initShelf();
+      initMediaModal();
+      initSmoothScroll();
+      initScrollEffects();
+      initVideoObservers();
+      initAccessibility();
+      
+      log('✓ PULSE loaded successfully');
+    } catch (err) {
+      error('✗ Error initializing PULSE:', err);
     }
   });
-}
 
-function startHeartbeat(interval) {
-  if (heartbeatInterval) {
-    clearInterval(heartbeatInterval);
+  window.addEventListener('beforeunload', cleanup);
+
+  // ============================================
+  // DISCORD PROFILES - DIRECT LANYARD API
+  // ============================================
+
+  function initDiscordProfiles() {
+    const profileElements = document.querySelectorAll('.discord-profile-enhanced');
+    
+    if (profileElements.length === 0) {
+      log('No Discord profiles found on page');
+      return;
+    }
+
+    log(`Found ${profileElements.length} Discord profile(s)`);
+
+    profileElements.forEach(el => {
+      const userId = el.dataset.user;
+      if (userId) {
+        state.profiles[userId] = el;
+        setLoadingState(el);
+        log(`Registered profile: ${getUserRole(userId)}`);
+      }
+    });
+
+    if (Object.keys(state.profiles).length > 0) {
+      // Initial fetch
+      fetchAllProfiles();
+      
+      // Refresh periodically
+      state.refreshTimer = setInterval(fetchAllProfiles, CONFIG.REFRESH_INTERVAL);
+      log(`Auto-refresh enabled (every ${CONFIG.REFRESH_INTERVAL / 1000}s)`);
+    }
   }
 
-  if (CONFIG.DEBUG) console.log(`✓ Heartbeat started (every ${interval}ms)`);
-  
-  heartbeatInterval = setInterval(() => {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ op: 3 }));
-      if (CONFIG.DEBUG) console.log('→ Heartbeat sent');
+  function getUserRole(userId) {
+    if (userId === USERS.OWNER) return 'Owner';
+    if (userId === USERS.CO_OWNER) return 'Co-Owner';
+    return 'User';
+  }
+
+  function setLoadingState(el) {
+    const avatar = el.querySelector('.discord-avatar-enhanced');
+    const name = el.querySelector('.profile-name');
+    const username = el.querySelector('.profile-username');
+    const statusText = el.querySelector('.status-text');
+    
+    if (avatar) {
+      avatar.src = 'https://cdn.discordapp.com/embed/avatars/0.png';
     }
-  }, interval);
-}
+    if (name) {
+      name.textContent = 'Loading...';
+    }
+    if (username) {
+      username.textContent = '@loading';
+    }
+    if (statusText) {
+      statusText.textContent = 'Connecting to Lanyard...';
+    }
+  }
 
-function updateCache(userId, presence) {
-  cache.set(userId, presence);
-  if (CONFIG.DEBUG) console.log(`✓ Cached data for ${getUserLabel(userId)}`);
-}
+  async function fetchAllProfiles() {
+    try {
+      log('Fetching profiles from Lanyard...');
+      
+      // Fetch both users in parallel
+      const promises = Object.values(USERS).map(userId => fetchUserProfile(userId));
+      const results = await Promise.allSettled(promises);
+      
+      results.forEach((result, index) => {
+        const userId = Object.values(USERS)[index];
+        
+        if (result.status === 'fulfilled' && result.value) {
+          updateProfile(userId, result.value);
+        } else {
+          error(`✗ Failed to fetch ${getUserRole(userId)}:`, result.reason);
+          showError(userId, 'Not in Lanyard - Join https://discord.gg/lanyard');
+        }
+      });
 
-function getUserLabel(userId) {
-  if (userId === '1009632785679515798') return 'Owner';
-  if (userId === '824435453327310879') return 'Co-Owner';
-  return userId;
-}
+    } catch (err) {
+      error('✗ Error fetching profiles:', err.message);
+      showGlobalError('Connection error');
+    }
+  }
 
-function logUserStatus(userId, presence) {
-  const user = presence.discord_user;
-  const status = presence.discord_status || 'offline';
-  const displayName = user.display_name || user.global_name || user.username;
-  
-  console.log(`  ${getUserLabel(userId)}: ${displayName} - ${status.toUpperCase()}`);
-}
+  async function fetchUserProfile(userId) {
+    try {
+      const response = await fetch(`${CONFIG.LANYARD_API}/${userId}`);
+      
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error('User not found - Must join https://discord.gg/lanyard');
+        }
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
 
-// ============================================
-// API ENDPOINTS
-// ============================================
+      const data = await response.json();
 
-// Get all tracked users
-app.get('/api/discord/users', async (req, res) => {
-  try {
-    const users = {};
+      if (data.success && data.data) {
+        log(`✓ Fetched ${getUserRole(userId)}`);
+        return data.data;
+      } else {
+        throw new Error('Invalid response from Lanyard');
+      }
 
-    for (const userId of TRACKED_USERS) {
-      // Check cache first
-      let presence = cache.get(userId);
+    } catch (err) {
+      error(`✗ Error fetching ${getUserRole(userId)}:`, err.message);
+      throw err;
+    }
+  }
 
-      // If not cached, fetch from Lanyard
-      if (!presence) {
-        console.log(`→ Cache miss for ${getUserLabel(userId)}, fetching from API...`);
-        presence = await fetchFromLanyard(userId);
-        if (presence) {
-          updateCache(userId, presence);
+  function updateProfile(userId, presence) {
+    const el = state.profiles[userId];
+    if (!el) {
+      log(`No element found for user: ${userId}`);
+      return;
+    }
+
+    try {
+      const user = presence.discord_user;
+      const status = presence.discord_status || 'offline';
+
+      // Get elements
+      const avatar = el.querySelector('.discord-avatar-enhanced');
+      const name = el.querySelector('.profile-name');
+      const username = el.querySelector('.profile-username');
+      const statusText = el.querySelector('.status-text');
+      const statusDot = el.querySelector('.status-dot-enhanced');
+
+      // Update avatar
+      if (avatar) {
+        const avatarUrl = user.avatar
+          ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+          : 'https://cdn.discordapp.com/embed/avatars/0.png';
+        
+        avatar.style.opacity = '0.5';
+        setTimeout(() => {
+          avatar.src = avatarUrl;
+          avatar.alt = user.display_name || user.username;
+          avatar.style.opacity = '1';
+          avatar.onerror = () => {
+            avatar.src = 'https://cdn.discordapp.com/embed/avatars/0.png';
+          };
+        }, 150);
+      }
+
+      // Update name
+      if (name) {
+        name.textContent = user.display_name || user.global_name || user.username;
+        name.style.color = '#fff';
+      }
+
+      // Update username
+      if (username) {
+        username.textContent = `@${user.username}`;
+      }
+
+      // Update status dot
+      if (statusDot) {
+        statusDot.className = 'status-dot-enhanced';
+        statusDot.classList.add(`dot-${status}`);
+        statusDot.setAttribute('aria-label', status);
+      }
+
+      // Update status text
+      if (statusText) {
+        statusText.style.color = '';
+        
+        if (status === 'offline') {
+          state.lastSeen[userId] = state.lastSeen[userId] || Date.now();
+          statusText.textContent = formatLastSeen(state.lastSeen[userId]);
+        } else {
+          state.lastSeen[userId] = Date.now();
+          
+          // Check for custom status
+          let customStatus = null;
+          if (presence.activities) {
+            const custom = presence.activities.find(a => a.type === 4);
+            if (custom && custom.state) {
+              customStatus = custom.state;
+            }
+          }
+          
+          if (customStatus) {
+            statusText.textContent = customStatus;
+          } else {
+            const statusLabels = {
+              'online': 'Online',
+              'idle': 'Idle',
+              'dnd': 'Do Not Disturb'
+            };
+            statusText.textContent = statusLabels[status] || status;
+          }
         }
       }
 
-      if (presence) {
-        users[userId] = formatPresence(presence);
-      }
+      // Make clickable
+      el.style.cursor = 'pointer';
+      el.onclick = (e) => {
+        if (e.target.tagName !== 'BUTTON') {
+          window.open(`https://discord.com/users/${userId}`, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      el.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.onclick(e);
+        }
+      };
+
+      log(`✓ Updated: ${getUserRole(userId)} (${user.username}) - ${status}`);
+
+    } catch (err) {
+      error('✗ Error updating profile:', err);
     }
+  }
 
-    res.json({
-      success: true,
-      data: users,
-      cached: true,
-      timestamp: new Date().toISOString()
-    });
+  function showError(userId, message) {
+    const el = state.profiles[userId];
+    if (!el) return;
 
-  } catch (error) {
-    console.error('✗ Error fetching users:', error.message);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to fetch Discord users'
+    const statusText = el.querySelector('.status-text');
+    const name = el.querySelector('.profile-name');
+    
+    if (statusText) {
+      statusText.textContent = message;
+      statusText.style.color = '#ff6b6b';
+    }
+    if (name && name.textContent === 'Loading...') {
+      name.textContent = 'Not Found';
+      name.style.color = '#ff6b6b';
+    }
+  }
+
+  function showGlobalError(message) {
+    Object.keys(state.profiles).forEach(userId => {
+      showError(userId, message);
     });
   }
-});
 
-// Get specific user
-app.get('/api/discord/users/:userId', async (req, res) => {
-  try {
-    const { userId } = req.params;
+  function formatLastSeen(timestamp) {
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+    
+    if (seconds < 60) return 'Last seen just now';
+    if (seconds < 3600) return `Last seen ${Math.floor(seconds / 60)}m ago`;
+    if (seconds < 86400) return `Last seen ${Math.floor(seconds / 3600)}h ago`;
+    return `Last seen ${Math.floor(seconds / 86400)}d ago`;
+  }
 
-    // Verify user is tracked
-    if (!TRACKED_USERS.includes(userId)) {
-      return res.status(404).json({
-        success: false,
-        error: 'User not tracked'
+  // ============================================
+  // FAQ ACCORDION
+  // ============================================
+
+  function initFAQ() {
+    const faqQuestions = document.querySelectorAll('.faq-question');
+    
+    faqQuestions.forEach(question => {
+      question.addEventListener('click', function() {
+        const faqItem = this.closest('.faq-item');
+        const answer = this.nextElementSibling;
+        const isActive = faqItem.classList.contains('active');
+        
+        document.querySelectorAll('.faq-item').forEach(item => {
+          item.classList.remove('active');
+          const btn = item.querySelector('.faq-question');
+          const ans = item.querySelector('.faq-answer');
+          
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          if (ans) {
+            ans.style.display = 'none';
+            ans.setAttribute('aria-hidden', 'true');
+          }
+        });
+        
+        if (!isActive && answer) {
+          faqItem.classList.add('active');
+          answer.style.display = 'block';
+          answer.setAttribute('aria-hidden', 'false');
+          this.setAttribute('aria-expanded', 'true');
+        }
       });
-    }
 
-    // Check cache
-    let presence = cache.get(userId);
-
-    // If not cached, fetch from Lanyard
-    if (!presence) {
-      console.log(`→ Cache miss for ${getUserLabel(userId)}, fetching from API...`);
-      presence = await fetchFromLanyard(userId);
-      if (presence) {
-        updateCache(userId, presence);
-      }
-    }
-
-    if (!presence) {
-      return res.status(404).json({
-        success: false,
-        error: 'User not found in Lanyard'
+      question.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          question.click();
+        }
       });
-    }
-
-    res.json({
-      success: true,
-      data: formatPresence(presence),
-      cached: !!cache.get(userId),
-      timestamp: new Date().toISOString()
-    });
-
-  } catch (error) {
-    console.error('✗ Error fetching user:', error.message);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to fetch Discord user'
     });
   }
-});
 
-// Health check
-app.get('/api/health', (req, res) => {
-  const health = {
-    status: 'ok',
-    websocket: ws ? ws.readyState === WebSocket.OPEN : false,
-    cache_size: cache.keys().length,
-    tracked_users: TRACKED_USERS.length,
-    uptime: Math.floor(process.uptime()),
-    timestamp: new Date().toISOString()
-  };
+  // ============================================
+  // SHELF ACCORDION
+  // ============================================
 
-  console.log('→ Health check:', JSON.stringify(health));
-  res.json(health);
-});
+  function initShelf() {
+    const shelfHeaders = document.querySelectorAll('.shelf-header');
+    
+    shelfHeaders.forEach(header => {
+      header.addEventListener('click', function() {
+        const shelf = this.closest('.shelf');
+        const content = shelf.querySelector('.shelf-content');
+        const isOpen = shelf.classList.contains('open');
+        
+        shelf.classList.toggle('open');
+        
+        this.setAttribute('aria-expanded', !isOpen);
+        if (content) {
+          content.setAttribute('aria-hidden', isOpen);
+        }
+      });
 
-// Clear cache (for testing)
-app.post('/api/cache/clear', (req, res) => {
-  const keys = cache.keys();
-  cache.flushAll();
-  console.log(`✓ Cache cleared (${keys.length} items removed)`);
-  
-  res.json({
-    success: true,
-    message: 'Cache cleared',
-    items_removed: keys.length
-  });
-});
+      header.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          header.click();
+        }
+      });
+    });
+  }
 
-// Root endpoint
-app.get('/', (req, res) => {
-  res.json({
-    service: 'PULSE Discord API',
-    version: '1.0.0',
-    endpoints: {
-      users: '/api/discord/users',
-      user: '/api/discord/users/:userId',
-      health: '/api/health'
-    },
-    tracked_users: TRACKED_USERS.length,
-    discord_server: 'https://discord.gg/mmmRp9zb'
-  });
-});
+  // ============================================
+  // MEDIA MODAL
+  // ============================================
 
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
+  function initMediaModal() {
+    const modal = document.getElementById('mediaModal');
+    if (!modal) return;
+    
+    const modalContent = modal.querySelector('.modal-content');
+    const closeBtn = modal.querySelector('.modal-close');
+    
+    document.querySelectorAll('.media-card').forEach(card => {
+      const openModal = () => {
+        const type = card.dataset.type;
+        const src = card.dataset.full;
+        
+        if (!src) return;
+        
+        modalContent.innerHTML = '';
+        
+        if (type === 'image') {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = card.querySelector('img')?.alt || 'Modal image';
+          modalContent.appendChild(img);
+        }
+        
+        if (type === 'video') {
+          const video = document.createElement('video');
+          video.src = src;
+          video.controls = true;
+          video.autoplay = true;
+          video.setAttribute('aria-label', 'Modal video');
+          modalContent.appendChild(video);
+        }
+        
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        closeBtn?.focus();
+      };
 
-async function fetchFromLanyard(userId) {
-  try {
-    const response = await fetch(`${CONFIG.LANYARD_API}/${userId}`);
-    const data = await response.json();
+      card.addEventListener('click', openModal);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal();
+        }
+      });
+    });
+    
+    const closeModal = () => {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      modalContent.innerHTML = '';
+    };
+    
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+    }
+    
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeModal();
+      }
+    });
+  }
 
-    if (data.success && data.data) {
-      console.log(`✓ Fetched ${getUserLabel(userId)} from Lanyard API`);
-      return data.data;
+  // ============================================
+  // SMOOTH SCROLLING
+  // ============================================
+
+  function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
+        
+        e.preventDefault();
+        const target = document.querySelector(href);
+        
+        if (target) {
+          const navHeight = document.querySelector('.nav')?.offsetHeight || 60;
+          const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+          
+          window.scrollTo({
+            top: targetPosition,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+  }
+
+  // ============================================
+  // SCROLL EFFECTS
+  // ============================================
+
+  function initScrollEffects() {
+    const nav = document.querySelector('.nav');
+    if (!nav) return;
+    
+    let ticking = false;
+    
+    const updateNav = () => {
+      const currentScroll = window.pageYOffset;
+      
+      if (currentScroll > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+      
+      ticking = false;
+    };
+    
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateNav);
+        ticking = true;
+      }
+    });
+  }
+
+  // ============================================
+  // VIDEO OBSERVERS
+  // ============================================
+
+  function initVideoObservers() {
+    const heroVideo = document.querySelector('.hero-video');
+    if (heroVideo) {
+      createVideoObserver(heroVideo, 0.2);
     }
 
-    console.log(`✗ User ${getUserLabel(userId)} not found in Lanyard`);
-    return null;
-  } catch (error) {
-    console.error(`✗ Error fetching from Lanyard API:`, error.message);
-    return null;
-  }
-}
-
-function formatPresence(presence) {
-  if (!presence || !presence.discord_user) {
-    return null;
+    document.querySelectorAll('.media-card video').forEach(video => {
+      createVideoObserver(video, 0.5);
+    });
   }
 
-  const user = presence.discord_user;
-  const status = presence.discord_status || 'offline';
+  function createVideoObserver(video, threshold) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold }
+    );
 
-  // Get custom status if available
-  let customStatus = null;
-  if (presence.activities) {
-    const custom = presence.activities.find(a => a.type === 4);
-    if (custom && custom.state) {
-      customStatus = custom.state;
+    observer.observe(video);
+  }
+
+  // ============================================
+  // ACCESSIBILITY
+  // ============================================
+
+  function initAccessibility() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        document.body.classList.add('keyboard-nav');
+      }
+    });
+
+    document.addEventListener('mousedown', () => {
+      document.body.classList.remove('keyboard-nav');
+    });
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.style.setProperty('scroll-behavior', 'auto');
     }
   }
 
-  // Format avatar URL
-  const avatarUrl = user.avatar
-    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
-    : 'https://cdn.discordapp.com/embed/avatars/0.png';
+  // ============================================
+  // CLEANUP
+  // ============================================
 
-  return {
-    id: user.id,
-    username: user.username,
-    displayName: user.display_name || user.global_name || user.username,
-    avatar: avatarUrl,
-    status: status,
-    customStatus: customStatus,
-    activities: presence.activities || [],
-    role: getUserLabel(user.id)
-  };
-}
-
-// ============================================
-// SERVER STARTUP
-// ============================================
-
-app.listen(PORT, () => {
-  console.log(`
-╔════════════════════════════════════════╗
-║     PULSE Server Running               ║
-╚════════════════════════════════════════╝
-  
-  🌐 Server URL: http://localhost:${PORT}
-  
-  API Endpoints:
-  ├─ All Users:  GET  /api/discord/users
-  ├─ Owner:      GET  /api/discord/users/1009632785679515798
-  ├─ Co-Owner:   GET  /api/discord/users/824435453327310879
-  └─ Health:     GET  /api/health
-  
-  Configuration:
-  ├─ Cache TTL:      ${CONFIG.CACHE_TTL}s
-  ├─ Debug Mode:     ${CONFIG.DEBUG}
-  └─ Tracked Users:  ${TRACKED_USERS.length}
-  
-  Status:
-  └─ Starting WebSocket connection to Lanyard...
-  `);
-
-  // Connect to Lanyard
-  connectToLanyard();
-});
-
-// ============================================
-// GRACEFUL SHUTDOWN
-// ============================================
-
-function shutdown(signal) {
-  console.log(`\n${signal} received, shutting down gracefully...`);
-  
-  if (ws) {
-    console.log('→ Closing WebSocket connection');
-    ws.close();
+  function cleanup() {
+    if (state.refreshTimer) {
+      clearInterval(state.refreshTimer);
+      state.refreshTimer = null;
+    }
+    log('✓ Cleanup complete');
   }
-  
-  if (heartbeatInterval) {
-    console.log('→ Clearing heartbeat interval');
-    clearInterval(heartbeatInterval);
+
+  // ============================================
+  // DEBUG INFO
+  // ============================================
+
+  if (CONFIG.DEBUG) {
+    window.PULSE = {
+      config: CONFIG,
+      state: state,
+      refresh: fetchAllProfiles,
+      version: '2.0.0 Client-Only'
+    };
+    log('Debug mode enabled. Access via window.PULSE');
+    log('To manually refresh: PULSE.refresh()');
   }
-  
-  console.log('✓ Cleanup complete');
-  process.exit(0);
-}
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
-
-// Handle uncaught errors
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('✗ Unhandled Rejection at:', promise, 'reason:', reason);
-});
-
-process.on('uncaughtException', (error) => {
-  console.error('✗ Uncaught Exception:', error);
-  shutdown('UNCAUGHT_EXCEPTION');
-});
+})();

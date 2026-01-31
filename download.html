@@ -1,23 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>PULSE – Downloads</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <title>PULSE — Downloads</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Download PULSE for Adobe After Effects">
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .coupon-section {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .coupon-section h3 { margin: 0 0 10px 0; font-size: 18px; }
+    .coupon-section p { margin: 0 0 15px 0; font-size: 14px; }
+    .coupon-input-group { display: flex; gap: 10px; margin-top: 15px; }
+    .coupon-input {
+      flex: 1;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 14px;
+      font-family: monospace;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+    }
+    .coupon-input:focus { outline: none; border-color: #fff; background: rgba(0, 0, 0, 0.5); }
+    .coupon-input::placeholder { color: rgba(255, 255, 255, 0.4); text-transform: none; }
+    .coupon-btn {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    .coupon-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: #fff; }
+    .coupon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .coupon-message { margin-top: 10px; padding: 10px; border-radius: 6px; font-size: 14px; display: none; }
+    .coupon-message.success { display: block; background: rgba(0, 255, 100, 0.1); border: 1px solid rgba(0, 255, 100, 0.3); color: #00ff64; }
+    .coupon-message.error { display: block; background: rgba(255, 0, 0, 0.1); border: 1px solid rgba(255, 0, 0, 0.3); color: #ff6b6b; }
+    .coupon-message.info { display: block; background: rgba(100, 150, 255, 0.1); border: 1px solid rgba(100, 150, 255, 0.3); color: #6496ff; }
+    .discount-badge { display: inline-block; padding: 4px 8px; background: rgba(0, 255, 100, 0.2); border: 1px solid rgba(0, 255, 100, 0.4); border-radius: 4px; color: #00ff64; font-size: 12px; font-weight: 600; margin-left: 8px; }
+    .download-card.highlight { border-color: rgba(255, 255, 255, 0.3); }
+    .ae-selector { max-width: 400px; margin: 0 auto 30px; }
+    .ae-selector label { display: block; margin-bottom: 10px; font-size: 14px; color: #aaa; }
+    .ae-selector select { width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; color: #fff; font-size: 16px; cursor: pointer; }
+    .ae-selector select:focus { outline: none; border-color: #fff; }
+    .existing-customer { text-align: center; margin-top: 50px; padding-top: 40px; border-top: 1px solid #1a1a1a; }
+    .existing-customer p { color: #888; margin-bottom: 15px; }
+    .existing-customer a { color: #fff; text-decoration: none; font-weight: 500; transition: opacity 0.2s; }
+    .existing-customer a:hover { opacity: 0.7; }
+    .logged-in-notice { background: rgba(0, 255, 100, 0.05); border: 1px solid rgba(0, 255, 100, 0.2); padding: 20px; text-align: center; margin-top: 50px; }
+    .logged-in-notice p { color: #00ff64; margin-bottom: 15px; font-weight: 600; }
+    .logged-in-notice a { color: #fff; text-decoration: none; }
+    @media (max-width: 768px) {
+      .coupon-input-group { flex-direction: column; }
+      .coupon-btn { width: 100%; }
+    }
+  </style>
 </head>
-
 <body>
 
 <header class="nav">
   <a href="index.html" class="brand">PULSE</a>
   <nav aria-label="Main navigation">
-    <a href="index.html">Back</a>
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
   </nav>
 </header>
 
-<section class="section">
+<section class="section visible">
   <h2>Downloads</h2>
   <p class="muted">Choose the version that fits your After Effects setup.</p>
 
@@ -25,19 +85,27 @@
     <label for="aeVersion">After Effects version</label>
     <select id="aeVersion" aria-label="Select After Effects version">
       <option value="">Select your version</option>
-      <option value="2020-2022">AE 2020 – 2022</option>
+      <option value="2020-2022">AE 2020 — 2022</option>
       <option value="2023+">AE 2023+</option>
     </select>
   </div>
 
-  <div class="downloads">
+  <!-- Coupon Code Section -->
+  <div class="coupon-section">
+    <h3>Have a coupon code?</h3>
+    <p class="muted">Enter your promo code to receive a discount on your purchase.</p>
+    <div class="coupon-input-group">
+      <input type="text" id="couponInput" class="coupon-input" placeholder="Enter coupon code" aria-label="Coupon code input">
+      <button id="applyCouponBtn" class="coupon-btn" aria-label="Apply coupon">Apply</button>
+    </div>
+    <div id="couponMessage" class="coupon-message" role="alert"></div>
+  </div>
 
+  <div class="downloads">
     <!-- DEMO -->
     <div class="download-card">
       <div class="download-title">PULSE Demo</div>
-      <div class="download-meta" id="demoMeta">
-        Select an After Effects version
-      </div>
+      <div class="download-meta" id="demoMeta">Select an After Effects version</div>
       <div class="download-actions">
         <a id="demoBtn" class="download-btn disabled" aria-disabled="true">Download Demo</a>
       </div>
@@ -45,82 +113,163 @@
 
     <!-- FULL -->
     <div class="download-card highlight">
-      <div class="download-title">PULSE Full</div>
-      <div class="download-meta" id="fullMeta">
-        Select an After Effects version
+      <div class="download-title">
+        PULSE Full
+        <span id="discountBadge" style="display: none;" class="discount-badge"></span>
       </div>
+      <div class="download-meta" id="fullMeta">Select an After Effects version</div>
       <div class="download-actions">
-        <a id="fullBtn" class="download-btn primary disabled" aria-disabled="true">
-          Purchase & Download
-        </a>
+        <a id="fullBtn" class="download-btn primary disabled" aria-disabled="true">Purchase & Download</a>
       </div>
     </div>
-
   </div>
+
+  <!-- For non-logged-in users -->
+  <div class="existing-customer" id="existingCustomer">
+    <p>Already purchased PULSE?</p>
+    <a href="login.html">Sign in to access your downloads →</a>
+  </div>
+
+  <!-- For logged-in users -->
+  <div class="logged-in-notice" id="loggedInNotice" style="display: none;">
+    <p>✓ Welcome back! You already own PULSE.</p>
+    <a href="my-downloads.html">Go to your downloads →</a>
+  </div>
+
 </section>
 
-<footer>
-  © 2026 PULSE. All rights reserved.
-</footer>
+<footer>© 2026 PULSE. All rights reserved.</footer>
 
+<script src="js/auth.js"></script>
 <script>
 (function() {
   'use strict';
 
-  const elements = {
+  // ============================================
+  // CONFIGURATION - UPDATE THESE LINKS
+  // ============================================
+  var STRIPE_CONFIG = {
+    links: {
+      '2020-2022': 'https://buy.stripe.com/YOUR_2020_LINK_HERE',
+      '2023+': 'https://buy.stripe.com/YOUR_2023_LINK_HERE'
+    },
+    knownCoupons: [
+      { code: '2026', discount: '15% OFF' }
+    ]
+  };
+
+  var state = { selectedVersion: null, appliedCoupon: null };
+
+  var els = {
     select: document.getElementById('aeVersion'),
     demoBtn: document.getElementById('demoBtn'),
     fullBtn: document.getElementById('fullBtn'),
     demoMeta: document.getElementById('demoMeta'),
-    fullMeta: document.getElementById('fullMeta')
+    fullMeta: document.getElementById('fullMeta'),
+    couponInput: document.getElementById('couponInput'),
+    applyCouponBtn: document.getElementById('applyCouponBtn'),
+    couponMessage: document.getElementById('couponMessage'),
+    discountBadge: document.getElementById('discountBadge'),
+    existingCustomer: document.getElementById('existingCustomer'),
+    loggedInNotice: document.getElementById('loggedInNotice')
   };
 
-  const versions = {
-    '2020-2022': {
-      demoText: 'Compatible with AE 2020–2022 (CEP)',
-      fullText: 'Compatible with AE 2020–2022 (CEP)',
-      demoUrl: 'downloads/pulse-demo-ae2020.zip',
-      fullUrl: 'https://buy.stripe.com/AE2020_CHECKOUT_LINK' // Replace with real Stripe link
-    },
-    '2023+': {
-      demoText: 'Compatible with AE 2023+ (UXP)',
-      fullText: 'Compatible with AE 2023+ (UXP)',
-      demoUrl: 'downloads/pulse-demo-ae2023.zip',
-      fullUrl: 'https://buy.stripe.com/5kQeVdcbE2oMc7a90Q5Ne00' // Replace with real Stripe link
+  var versions = {
+    '2020-2022': { demoText: 'Compatible with AE 2020—2022 (CEP)', fullText: 'Compatible with AE 2020—2022 (CEP)', demoUrl: 'downloads/pulse-demo-ae2020.zip' },
+    '2023+': { demoText: 'Compatible with AE 2023+ (UXP)', fullText: 'Compatible with AE 2023+ (UXP)', demoUrl: 'downloads/pulse-demo-ae2023.zip' }
+  };
+
+  // Check if logged in
+  function checkLogin() {
+    if (window.PULSE_AUTH && window.PULSE_AUTH.isLoggedIn()) {
+      els.existingCustomer.style.display = 'none';
+      els.loggedInNotice.style.display = 'block';
     }
-  };
+  }
 
-  elements.select.addEventListener('change', function() {
-    const version = this.value;
+  window.addEventListener('pulseAuthChange', function(e) {
+    if (e.detail.isLoggedIn) {
+      els.existingCustomer.style.display = 'none';
+      els.loggedInNotice.style.display = 'block';
+    }
+  });
 
-    // Disable buttons
-    elements.demoBtn.classList.add('disabled');
-    elements.fullBtn.classList.add('disabled');
-    elements.demoBtn.setAttribute('aria-disabled', 'true');
-    elements.fullBtn.setAttribute('aria-disabled', 'true');
+  // Version selector
+  els.select.addEventListener('change', function() {
+    state.selectedVersion = this.value;
+    updateButtons();
+  });
 
-    if (!version) {
-      elements.demoMeta.textContent = 'Select an After Effects version';
-      elements.fullMeta.textContent = 'Select an After Effects version';
-      elements.demoBtn.removeAttribute('href');
-      elements.fullBtn.removeAttribute('href');
+  function updateButtons() {
+    var v = state.selectedVersion;
+    els.demoBtn.classList.add('disabled');
+    els.fullBtn.classList.add('disabled');
+
+    if (!v) {
+      els.demoMeta.textContent = 'Select an After Effects version';
+      els.fullMeta.textContent = 'Select an After Effects version';
       return;
     }
 
-    const config = versions[version];
-    
-    if (config) {
-      elements.demoMeta.textContent = config.demoText;
-      elements.fullMeta.textContent = config.fullText;
-      elements.demoBtn.href = config.demoUrl;
-      elements.fullBtn.href = config.fullUrl;
-      
-      elements.demoBtn.classList.remove('disabled');
-      elements.fullBtn.classList.remove('disabled');
-      elements.demoBtn.setAttribute('aria-disabled', 'false');
-      elements.fullBtn.setAttribute('aria-disabled', 'false');
+    var cfg = versions[v];
+    if (cfg) {
+      els.demoMeta.textContent = cfg.demoText;
+      els.demoBtn.href = cfg.demoUrl;
+      els.demoBtn.classList.remove('disabled');
+      els.fullMeta.textContent = cfg.fullText;
+      updateStripeLink();
+      els.fullBtn.classList.remove('disabled');
     }
-  });
+  }
+
+  function updateStripeLink() {
+    var v = state.selectedVersion;
+    if (!v) return;
+    var url = STRIPE_CONFIG.links[v];
+    if (state.appliedCoupon) {
+      url += '?prefilled_promo_code=' + encodeURIComponent(state.appliedCoupon);
+    }
+    els.fullBtn.href = url;
+    els.fullBtn.target = '_blank';
+  }
+
+  // Coupon
+  els.applyCouponBtn.addEventListener('click', applyCoupon);
+  els.couponInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') applyCoupon(); });
+
+  function applyCoupon() {
+    var code = els.couponInput.value.trim().toUpperCase();
+    if (!code) { showCouponMsg('Please enter a coupon code', 'error'); return; }
+
+    els.applyCouponBtn.disabled = true;
+    els.applyCouponBtn.textContent = 'Checking...';
+
+    setTimeout(function() {
+      var known = STRIPE_CONFIG.knownCoupons.find(function(c) { return c.code === code; });
+      state.appliedCoupon = code;
+
+      if (known) {
+        showCouponMsg('✓ Coupon applied: ' + known.discount, 'success');
+        els.discountBadge.textContent = known.discount;
+        els.discountBadge.style.display = 'inline-block';
+      } else {
+        showCouponMsg('Coupon will be validated at checkout.', 'info');
+      }
+
+      updateStripeLink();
+      els.couponInput.disabled = true;
+      els.applyCouponBtn.textContent = 'Applied ✓';
+      els.applyCouponBtn.disabled = true;
+    }, 500);
+  }
+
+  function showCouponMsg(text, type) {
+    els.couponMessage.textContent = text;
+    els.couponMessage.className = 'coupon-message ' + type;
+  }
+
+  checkLogin();
+  console.log('PULSE Downloads initialized');
 })();
 </script>
 

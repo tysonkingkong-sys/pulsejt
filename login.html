@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login — PULSE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login to access your PULSE downloads">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-container {
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 60px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: #111;
+      border: 1px solid #1a1a1a;
+      padding: 50px 40px;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .login-header h1 {
+      font-size: 1.8rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+    .login-header p {
+      color: #888;
+      font-size: 14px;
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #888;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      background: #000;
+      border: 1px solid #1a1a1a;
+      color: #fff;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #fff;
+    }
+    .input-group input::placeholder {
+      color: #555;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      background: #fff;
+      border: 1px solid #fff;
+      color: #000;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+    .login-btn:hover {
+      background: transparent;
+      color: #fff;
+    }
+    .login-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .message {
+      margin-top: 15px;
+      padding: 14px;
+      font-size: 14px;
+      display: none;
+      text-align: center;
+    }
+    .message.success {
+      display: block;
+      background: rgba(0, 255, 100, 0.05);
+      border: 1px solid rgba(0, 255, 100, 0.3);
+      color: #00ff64;
+    }
+    .message.error {
+      display: block;
+      background: rgba(255, 0, 0, 0.05);
+      border: 1px solid rgba(255, 0, 0, 0.3);
+      color: #ff6b6b;
+    }
+    .divider {
+      text-align: center;
+      margin: 30px 0;
+      color: #555;
+      position: relative;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: #1a1a1a;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+    .login-footer {
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid #1a1a1a;
+      text-align: center;
+    }
+    .login-footer p {
+      color: #555;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+    .login-footer a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .login-footer a:hover {
+      opacity: 0.7;
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 30px;
+      border: 1px solid #1a1a1a;
+    }
+    .tab {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .tab:first-child {
+      border-right: 1px solid #1a1a1a;
+    }
+    .tab.active {
+      background: #000;
+      color: #fff;
+    }
+    .tab:hover:not(.active) {
+      color: #fff;
+    }
+    .discord-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px;
+      background: #5865F2;
+      border: 1px solid #5865F2;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 0;
+    }
+    .discord-btn:hover {
+      background: #4752C4;
+      border-color: #4752C4;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(88, 101, 242, 0.4);
+    }
+    .discord-btn svg {
+      flex-shrink: 0;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    @media (max-width: 480px) {
+      .login-box {
+        padding: 40px 25px;
+      }
+      .login-header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <a href="index.html" class="brand">PULSE</a>
+  <nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="download.html">Purchase</a>
+  </nav>
+</header>
+
+<div class="login-container">
+  <div class="login-box">
+    
+    <div class="login-header">
+      <h1>Welcome Back</h1>
+      <p>Sign in to access your downloads</p>
+    </div>
+
+    <!-- Discord Login (Primary) -->
+    <a href="/auth/discord" class="discord-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"/>
+      </svg>
+      Continue with Discord
+    </a>
+
+    <div class="divider">Or sign in with</div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="email">Email</button>
+      <button class="tab" data-tab="license">License Key</button>
+    </div>
+
+    <!-- Email Login -->
+    <div id="emailTab" class="tab-content active">
+      <div class="input-group">
+        <label for="emailInput">Email Address</label>
+        <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <button class="login-btn" id="emailLoginBtn">Sign In</button>
+      <div id="emailMessage" class="message"></div>
+    </div>
+
+    <!-- License Login -->
+    <div id="licenseTab" class="tab-content">
+      <div class="input-group">
+        <label for="licenseInput">License Key</label>
+        <input type="text" id="licenseInput" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;font-family:monospace;letter-spacing:1px;">
+      </div>
+      <button class="login-btn" id="licenseLoginBtn">Sign In</button>
+      <div id="licenseMessage" class="message"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p>Don't have PULSE yet?</p>
+      <a href="download.html">Purchase PULSE →</a>
+    </div>
+
+  </div>
+</div>
+
+<footer>© 2026 PULSE. All rights reserved.</footer>
+
+<script src="js/auth.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  var API_URL = window.location.origin + '/api';
+
+  // If already logged in, redirect to downloads
+  if (window.PULSE_AUTH && window.PULSE_AUTH.isLoggedIn()) {
+    window.location.href = 'my-downloads.html';
+    return;
+  }
+
+  // Check for Discord OAuth errors
+  var params = new URLSearchParams(window.location.search);
+  var discordError = params.get('error');
+  if (discordError === 'discord_denied') {
+    showDiscordError('Discord login was cancelled');
+  } else if (discordError === 'discord_failed') {
+    showDiscordError('Discord login failed. Please try again.');
+  }
+
+  function showDiscordError(message) {
+    var errorDiv = document.createElement('div');
+    errorDiv.className = 'message error';
+    errorDiv.style.display = 'block';
+    errorDiv.style.marginBottom = '20px';
+    errorDiv.textContent = message;
+    var discordBtn = document.querySelector('.discord-btn');
+    if (discordBtn) {
+      discordBtn.parentNode.insertBefore(errorDiv, discordBtn);
+    }
+  }
+
+  // Tab switching
+  var tabs = document.querySelectorAll('.tab');
+  var emailTab = document.getElementById('emailTab');
+  var licenseTab = document.getElementById('licenseTab');
+
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      var tabName = tab.dataset.tab;
+      emailTab.classList.toggle('active', tabName === 'email');
+      licenseTab.classList.toggle('active', tabName === 'license');
+      document.getElementById('emailMessage').className = 'message';
+      document.getElementById('licenseMessage').className = 'message';
+    });
+  });
+
+  // Email login
+  var emailInput = document.getElementById('emailInput');
+  var emailBtn = document.getElementById('emailLoginBtn');
+  var emailMsg = document.getElementById('emailMessage');
+
+  emailBtn.addEventListener('click', loginWithEmail);
+  emailInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') loginWithEmail();
+  });
+
+  function loginWithEmail() {
+    var email = emailInput.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showMsg(emailMsg, 'Please enter a valid email address', 'error');
+      return;
+    }
+
+    emailBtn.disabled = true;
+    emailBtn.textContent = 'Signing in...';
+    emailMsg.className = 'message';
+
+    fetch(API_URL + '/verify-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success && data.token) {
+        window.PULSE_AUTH.saveSession(data.token, data.customer);
+        showMsg(emailMsg, '✓ Success! Redirecting...', 'success');
+        setTimeout(function() { window.location.href = 'my-downloads.html'; }, 500);
+      } else {
+        showMsg(emailMsg, data.message || 'Email not found. Check the email you used at checkout.', 'error');
+      }
+    })
+    .catch(function() {
+      showMsg(emailMsg, 'Connection error. Please try again.', 'error');
+    })
+    .finally(function() {
+      emailBtn.disabled = false;
+      emailBtn.textContent = 'Sign In';
+    });
+  }
+
+  // License login
+  var licenseInput = document.getElementById('licenseInput');
+  var licenseBtn = document.getElementById('licenseLoginBtn');
+  var licenseMsg = document.getElementById('licenseMessage');
+
+  licenseBtn.addEventListener('click', loginWithLicense);
+  licenseInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') loginWithLicense();
+  });
+
+  function loginWithLicense() {
+    var license = licenseInput.value.trim().toUpperCase();
+    if (!license) {
+      showMsg(licenseMsg, 'Please enter your license key', 'error');
+      return;
+    }
+
+    licenseBtn.disabled = true;
+    licenseBtn.textContent = 'Signing in...';
+    licenseMsg.className = 'message';
+
+    fetch(API_URL + '/verify-license', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ license: license })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success && data.token) {
+        window.PULSE_AUTH.saveSession(data.token, data.customer);
+        showMsg(licenseMsg, '✓ Success! Redirecting...', 'success');
+        setTimeout(function() { window.location.href = 'my-downloads.html'; }, 500);
+      } else {
+        showMsg(licenseMsg, data.message || 'Invalid license key.', 'error');
+      }
+    })
+    .catch(function() {
+      showMsg(licenseMsg, 'Connection error. Please try again.', 'error');
+    })
+    .finally(function() {
+      licenseBtn.disabled = false;
+      licenseBtn.textContent = 'Sign In';
+    });
+  }
+
+  function showMsg(el, text, type) {
+    el.textContent = text;
+    el.className = 'message ' + type;
+  }
+})();
+</script>
+
+</body>
+</html>

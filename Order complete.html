@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Download PULSE – Thank You!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Download your PULSE files">
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Additional styles for download page */
+    .success-header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: linear-gradient(135deg, rgba(0, 255, 100, 0.1), rgba(0, 150, 255, 0.1));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      background: rgba(0, 255, 100, 0.2);
+      border: 2px solid rgba(0, 255, 100, 0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      animation: successPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes successPop {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .success-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: #00ff64;
+    }
+
+    .success-header p {
+      color: #888;
+      font-size: 16px;
+    }
+
+    .download-section {
+      max-width: 1000px;
+      margin: 60px auto;
+      padding: 0 20px;
+    }
+
+    .download-files {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .file-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 30px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .file-card:hover::before {
+      left: 100%;
+    }
+
+    .file-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-5px);
+    }
+
+    .file-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(0, 255, 100, 0.1);
+      border: 1px solid rgba(0, 255, 100, 0.3);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .file-name {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .file-meta {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .file-description {
+      font-size: 14px;
+      color: #aaa;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .download-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 24px;
+      background: rgba(0, 255, 100, 0.2);
+      border: 1px solid rgba(0, 255, 100, 0.4);
+      border-radius: 8px;
+      color: #00ff64;
+      text-decoration: none;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .download-btn:hover {
+      background: rgba(0, 255, 100, 0.3);
+      border-color: #00ff64;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .download-btn svg {
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .info-box {
+      background: rgba(100, 150, 255, 0.1);
+      border: 1px solid rgba(100, 150, 255, 0.3);
+      border-radius: 12px;
+      padding: 25px;
+      margin-top: 40px;
+    }
+
+    .info-box h3 {
+      color: #6496ff;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .info-box ul {
+      margin-left: 20px;
+      color: #aaa;
+      line-height: 1.8;
+    }
+
+    .support-section {
+      text-align: center;
+      margin-top: 60px;
+      padding: 40px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .support-section h3 {
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .support-section p {
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .support-btn {
+      display: inline-block;
+      padding: 12px 30px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #fff;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .support-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #fff;
+    }
+
+    .version-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 10px;
+      color: #888;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="nav">
+  <a href="index.html" class="brand">PULSE</a>
+  <nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+
+<!-- Success Header -->
+<div class="success-header">
+  <div class="success-icon">✓</div>
+  <h1>Thank You for Your Purchase!</h1>
+  <p>Your PULSE files are ready to download below.</p>
+</div>
+
+<!-- Download Section -->
+<section class="download-section">
+  <h2 style="text-align: center; margin-bottom: 40px;">Your Downloads</h2>
+
+  <div class="download-files">
+
+    <!-- PULSE for AE 2023+ -->
+    <div class="file-card">
+      <div class="file-icon">📦</div>
+      <div class="file-name">
+        PULSE Full
+        <span class="version-badge">AE 2023+</span>
+      </div>
+      <div class="file-meta">Version 1.0 • UXP Panel • 12.5 MB</div>
+      <div class="file-description">
+        Complete PULSE panel for Adobe After Effects 2023 and newer. Includes all features and lifetime updates.
+      </div>
+      <a href="downloads/pulse-full-ae2023.zip" class="download-btn" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Download AE 2023+
+      </a>
+    </div>
+
+    <!-- PULSE for AE 2020-2022 -->
+    <div class="file-card">
+      <div class="file-icon">📦</div>
+      <div class="file-name">
+        PULSE Full
+        <span class="version-badge">AE 2020-2022</span>
+      </div>
+      <div class="file-meta">Version 1.0 • CEP Panel • 11.8 MB</div>
+      <div class="file-description">
+        Complete PULSE panel for Adobe After Effects 2020-2022. Includes all features and lifetime updates.
+      </div>
+      <a href="downloads/pulse-full-ae2020.zip" class="download-btn" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Download AE 2020-2022
+      </a>
+    </div>
+
+    <!-- Installation Guide -->
+    <div class="file-card">
+      <div class="file-icon">📄</div>
+      <div class="file-name">Installation Guide</div>
+      <div class="file-meta">PDF • 2.3 MB</div>
+      <div class="file-description">
+        Step-by-step installation instructions, troubleshooting tips, and quick start guide.
+      </div>
+      <a href="downloads/pulse-installation-guide.pdf" class="download-btn" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Download Guide
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Installation Instructions -->
+  <div class="info-box">
+    <h3>📌 Quick Installation Steps</h3>
+    <ul>
+      <li>Download the version that matches your After Effects installation</li>
+      <li>Extract the ZIP file to your desktop</li>
+      <li>Move the PULSE folder to: <code>C:\Program Files\Common Files\Adobe\CEP\extensions</code></li>
+      <li>Restart Adobe After Effects</li>
+      <li>Access via: Window → Extensions (Legacy) → PULSE</li>
+    </ul>
+  </div>
+
+  <!-- Support Section -->
+  <div class="support-section">
+    <h3>Need Help?</h3>
+    <p>If you have any questions or need assistance, we're here to help!</p>
+    <a href="https://discord.gg/mmmRp9zb" class="support-btn" target="_blank" rel="noopener noreferrer">
+      Join Our Discord Server
+    </a>
+  </div>
+
+</section>
+
+<footer>
+  © 2026 PULSE. All rights reserved.
+</footer>
+
+<script>
+// Track download clicks
+document.querySelectorAll('.download-btn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const fileName = this.textContent.trim();
+    console.log('Download started:', fileName);
+    
+    // Optional: Send analytics event
+    // gtag('event', 'download', { file_name: fileName });
+  });
+});
+
+// Show success message on load
+window.addEventListener('load', () => {
+  console.log('✓ Thank you for purchasing PULSE!');
+});
+</script>
+
+</body>
+</html>
